@@ -1,0 +1,49 @@
+{
+  "startBalanceUsd": 100,
+  "symbols": [
+    "BTCUSDT",
+    "ETHUSDT",
+    "SOLUSDT",
+    "XRPUSDT",
+    "BNBUSDT",
+    "DOGEUSDT",
+    "ADAUSDT",
+    "LINKUSDT",
+    "LTCUSDT",
+    "AVAXUSDT",
+    "PEPEUSDT",
+    "WIFUSDT",
+    "BONKUSDT",
+    "SHIBUSDT",
+    "FLOKIUSDT"
+  ],
+  "leverage": 2,
+  "marginFraction": 0.06666666666666667,
+  "overrides": {
+    "PEPEUSDT": {
+      "windowMin": 15,
+      "tpPct": 10,
+      "cooldownMin": 15
+    },
+    "WIFUSDT": {
+      "windowMin": 15,
+      "tpPct": 10,
+      "cooldownMin": 15
+    },
+    "BONKUSDT": {
+      "windowMin": 15,
+      "tpPct": 10,
+      "cooldownMin": 15
+    },
+    "SHIBUSDT": {
+      "windowMin": 15,
+      "tpPct": 10,
+      "cooldownMin": 15
+    },
+    "FLOKIUSDT": {
+      "windowMin": 15,
+      "tpPct": 10,
+      "cooldownMin": 15
+    }
+  }
+}

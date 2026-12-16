@@ -1,0 +1,100 @@
+# Dip-buy paper instance (VM trading-goof-dipbuy). PAPER ONLY: the bot refuses to start live with this strategy.
+# Secrets are NOT here: put SLACK_WEBHOOK_URL, RPC_URL and WS_URL in .env on the VM (see .env.dipbuy.example).
+mode: dry-run
+copyTrading: false
+wallets: []
+
+defaults:
+  sizing:
+    mode: fixed
+    value: 0.02          # unused by dip-buy (it sizes itself), required by the schema
+  mirrorSells: true
+
+limits:
+  slippagePercent: 15
+  requireLivePrice: true
+  rejectMayhem: true
+  rejectMintAuthority: true
+  rejectFreezeAuthority: true
+  # Holder concentration check (block mode). The sniper / creator-funded part is off for dip-buy (RPC budget).
+  rugCheck: { mode: block, maxTop10Pct: 35, maxTop1Pct: 12, maxCreatorPct: 5, maxCreatorFundedPct: 0, fundingTxLimit: 0 }
+
+dryRun:
+  startingBalanceSol: 0.5
+  # Costs measured on live (CLAUDE.md): about 0.0002 SOL per transaction, rent comes back on a full sell, no platform fee.
+  # Paper fills use real Jupiter quotes, so price impact and Jupiter's own fee are already in the fill.
+  assumedSlippagePercent: 0
+  platformFeePercent: 0
+  feePerTradeSol: 0.0002
+  networkFeeSol: 0.000005
+  tokenAccountRentSol: 0.00203928
+  rentRefundedOnClose: true
+  curveFeePercent: 1.25
+  dexFeePercent: 0.3
+  useJupiterQuotes: true
+  simulatedDelayMs: 1500  # wait before each Jupiter quote: models the 1.5-4 s signal-to-fill latency
+  maxConcurrentFetches: 2
+
+history:
+  keepDays: 30
+  backfillTransactions: 0
+
+notify:
+  trades: true
+  skips: false
+  errors: true
+  statusEveryMinutes: 60
+  prefix: "[DIP]"          # every Slack message from this instance starts with this
+
+strategy:
+  momentum:
+    enabled: false
+  dipbuy:
+    enabled: true
+    allowLiveDipbuy: false
+    dbFile: data/dipbuy.db
+    # universe (free APIs only)
+    minAgeSinceGradMin: 360
+    maxAgeSinceGradHours: 0      # 0 = no ceiling: old, established coins are the point (only 1 of 55 trending pairs passed with 72)
+    minMcUsd: 500000
+    minLiqUsd: 75000
+    minLiqPctOfMc: 8
+    minVol24hUsd: 250000
+    minVol1hUsd: 20000
+    maxWatchlist: 150
+    discoverySec: 300
+    watchPollSec: 60
+    # entry signal
+    minDipPct: 20
+    maxDipPct: 45
+    maxHighAgeMin: 180
+    maxSingleCandleDropPct: 20
+    minLiqRetentionPct: 80
+    stabilizeCandles: 3
+    minBounceFromLowPct: 3
+    maxBounceFromLowPct: 10
+    maxInsiderSellPct: 30
+    snapshotEveryMin: 90
+    minScore: 70
+    # size and limits
+    sizeSol: 0.02
+    maxOpenPositions: 3
+    maxDailyLossSol: 0.1
+    lossCooldownHours: 12
+    maxSignalAgeSec: 15
+    # exits
+    stopBelowLowPct: 5
+    stopLossPct: 18
+    tp1Pct: 12
+    tp1SellFraction: 0.5
+    retraceFraction: 0.618
+    trailPct: 8
+    timeStopMinutes: 60
+    timeStopMinGainPct: 5
+    maxHoldMinutes: 180
+    # free-tier request budgets per minute (GeckoTerminal documents 30, DexScreener 300 for pair data)
+    geckoPerMin: 20
+    dexPerMin: 150
+
+slack:
+  allowedUserIds: []

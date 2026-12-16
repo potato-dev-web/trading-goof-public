@@ -1,0 +1,20 @@
+[Unit]
+Description=meme-runner (Solana pump.fun paper bot)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=memerunner
+WorkingDirectory=/opt/meme-runner
+ExecStart=/usr/bin/node --import tsx src/main.ts
+Restart=always
+RestartSec=5
+EnvironmentFile=/opt/meme-runner/.env
+Environment=NODE_ENV=production
+# paper only: there is no live trading code in this project
+NoNewPrivileges=true
+ProtectSystem=full
+ReadWritePaths=/opt/meme-runner/data
+
+[Install]
+WantedBy=multi-user.target

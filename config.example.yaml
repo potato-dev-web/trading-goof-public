@@ -1,0 +1,223 @@
+# Copy to config.yaml and edit.
+
+# dry-run = paper trading, no transactions sent. live = real trades through GMGN (see config.live.yaml).
+mode: dry-run
+
+# false = don't copy target wallets' buys; only our own strategies run (cluster, trend, perps).
+# Sells of positions already open are still mirrored so they can close.
+copyTrading: true
+
+# Wallets to copy. Per-wallet settings override `defaults`.
+wallets:
+  - address: "REPLACE_WITH_TARGET_WALLET_ADDRESS"
+    label: whale1
+    enabled: true
+    # sizing: { mode: fixed, value: 0.05 }
+    # mirrorSells: true
+
+defaults:
+  sizing:
+    # fixed              -> value = SOL per buy
+    # percent_of_target  -> value = % of the target's SOL spent
+    # percent_of_balance -> value = % of your (paper) SOL balance
+    mode: fixed
+    value: 0.1
+  # When the target sells X% of a token, sell X% of your position.
+  mirrorSells: true
+
+limits:
+  minSolPerTrade: 0.01      # skip buys smaller than this after clamping
+  maxSolPerTrade: 0.5
+  maxSolPerToken: 1         # total SOL cost basis per token
+  maxSolPerDay: 3           # total SOL spent on buys per UTC day
+  maxOpenPositions: 10
+  maxDailyLossSol: 1        # realized loss per UTC day that stops new buys
+  slippagePercent: 15       # used by live executor
+  minTargetBuySol: 0.05     # ignore target buys smaller than this (dust / tests)
+  minTargetMedianHoldSec: 120 # skip wallets whose median buy-to-sell time is shorter; 0 = off
+  minHoldSamples: 5         # round trips needed before the hold filter judges a wallet
+  blockUntilHoldKnown: false # true = don't copy a wallet until its hold time is measured
+  minLiquidityUsd: 10000    # tokens on a DEX pool; 0 = no check
+  autoPauseLookbackDays: 7  # judge each wallet by our copied results over this window
+  autoPauseMinTrades: 5     # pause a wallet if it has this many closed copies and net PnL < 0
+  autoPauseMaxConsecutiveLosses: 4 # or this many losing copies in a row; 0 = off
+  maxPriceDriftPercent: 15  # skip a buy if price already ran this % above the target's fill; 0 = off
+  requireLivePrice: true    # skip a buy when no live price can be read (fail closed)
+  stopLossPercent: 50       # exit if position value drops this %; 0 = off
+  takeProfitPercent: 0      # exit if position value rises this %; 0 = off (follow the target)
+  maxHoldMinutes: 120       # exit after this long regardless; 0 = off
+  reentryCooldownMinutes: 30      # no new position in a token for this long after one closed without a loss; 0 = off (survives restarts)
+  reentryCooldownLossMinutes: 180 # same, after one that closed at a loss
+  maxFixedCostPercent: 0    # skip a buy when its fixed costs (2 tx fees + token-account rent) exceed this % of its size; 0 = off. Try 5 (needs bigger trades)
+  minSellSol: 0.005         # mirrored partial sells worth less than this are postponed and merged into the next one (never dust); 0 = off
+  allowBondingCurve: true   # copy pump.fun tokens still on their launch curve
+  minCurveLiquidityUsd: 3000 # curve tokens: 2 x SOL in curve, in USD (curve fills at ~85 SOL)
+  minMarketCapUsd: 0        # 0 = no check
+  maxMarketCapUsd: 0        # 0 = no check
+  rejectMintAuthority: true # skip tokens whose mint authority is still active
+  rejectFreezeAuthority: true
+  blocklist: []             # token mints never to buy
+  allowlist: []             # if not empty, only buy these mints
+
+dryRun:
+  startingBalanceSol: 10
+  assumedSlippagePercent: 1 # extra adverse move on top of modeled price impact
+  platformFeePercent: 1     # router/platform fee per trade (verify GMGN fee)
+  feePerTradeSol: 0.0005    # priority fee + Jito tip per transaction
+  networkFeeSol: 0.000005   # Solana base fee per transaction
+  tokenAccountRentSol: 0.00203928 # locked when a new token account opens (first buy of a token)
+  rentRefundedOnClose: false # true once a live trade shows the rent comes back on a full sell
+  curveFeePercent: 1.25     # pump.fun bonding curve fee per swap (protocol + creator); verify
+  dexFeePercent: 0.3        # DEX pool fee per swap (PumpSwap etc.); verify
+
+history:
+  keepDays: 30              # delete dedup signatures and target swap history older than this
+  backfillTransactions: 150 # on startup, load this many recent txs per target wallet (hold filter); 0 = off
+
+# Slack alerts. Needs SLACK_WEBHOOK_URL in .env; without it nothing is sent.
+notify:
+  trades: true              # every buy and sell
+  skips: false              # rejected copies (can be noisy)
+  errors: true
+  statusEveryMinutes: 60    # 0 = off
+
+# Own strategies, PAPER ONLY, each in its own book (own 0.5 SOL balance, own database), next to
+# copying. Compare with: npm run report -- --cluster  (and /report1 in Slack shows both).
+strategy:
+  cluster:
+    enabled: false
+    minWallets: 2           # buy when this many different active roster wallets buy the same coin...
+    windowMinutes: 10       # ...within this many minutes. Exits: mirror the trigger wallet, stop-loss, TP, max hold
+    dbFile: data/cluster.db
+  trend:                    # trend score 0-100 from DexScreener (momentum, buy pressure, volume pace, holder spread)
+    enabled: false
+    minScore: 60            # buy only at this score or higher
+    exitScore: 25           # sell an open position when its score drops to this
+    maxPumpM5Pct: 80        # never chase a coin already up this much in 5 min
+    maxDumpH1Pct: 30        # never buy (and exit) a coin down this much in 1 h
+    maxTop10Pct: 50         # never buy when the 10 biggest wallets hold more than this
+    gateCluster: true       # applies to the cluster book
+    gateCopy: false         # true = also filter plain copying with it
+    checkExitSeconds: 60
+  momentum:                 # NO wallets: buys trending coins on market numbers alone. PAPER ONLY, own book. Report: npm run report -- --momentum
+    enabled: true
+    pollSeconds: 90         # how often the trending lists are read (GeckoTerminal, free, 3 requests per poll)
+    minScore: 60            # buy at this score (0-100) or higher...
+    confirmations: 2        # ...on this many polls in a row (kills one-snapshot noise)
+    maxBuysPerPoll: 1
+    sizeSol: 0.03           # SOL per buy
+    maxOpenPositions: 4
+    maxSolPerDay: 0.3
+    maxDailyLossSol: 0.1    # realized + open losses per day that stop new buys
+    minMarketCapUsd: 50000
+    maxMarketCapUsd: 0      # 0 = no upper limit
+    minLiquidityUsd: 15000
+    minLiquidityPctOfMc: 3  # liquidity / market cap: thin liquidity under a big cap is a trap
+    minAgeMinutes: 45       # skip fresh launches (snipers, rugs)
+    maxAgeHours: 0          # 0 = no age limit
+    minH1Pct: 3             # 1 h change must be inside [minH1Pct, maxH1Pct]: trending, not vertical
+    maxH1Pct: 150
+    maxM5Pct: 20            # never chase a 5 min candle bigger than this
+    minTradesM5: 15
+    minVolumeH1Usd: 50000
+    maxPriceDriftPercent: 10 # skip if the live price already ran this much above the signal price
+    stopLossPercent: 25
+    takeProfitPercent: 0    # 0 = off; the trailing stop does the selling
+    trailActivatePct: 25    # trailing stop arms once up this much...
+    trailPct: 15            # ...and sells when this far below the peak
+    breakM5Pct: 6           # sell when 5 min price is down this much and sellers outnumber buyers
+    maxHoldMinutes: 45
+    staleMinutes: 15        # dead-money exit: sell if not up staleMinGainPct by then (0 = off)
+    staleMinGainPct: 3
+    cooldownMinutes: 180    # leave a coin alone this long after an attempt
+    dbFile: data/momentum.db
+    dump:                   # fast tape: open positions are sampled every few seconds (other dump keys: see src/config.ts)
+      liquidityDropPct: 50  # sell at once when pool liquidity is this % below its first reading on the tape; 0 = off
+    burst:                # fast entries: fresh coins with a surge of broad buying; own size, cap and tighter exits
+      enabled: true
+      minAgeMinutes: 10     # too young = snipers and rugs
+      maxAgeMinutes: 360
+      minMarketCapUsd: 20000
+      minLiquidityUsd: 8000
+      minTradesM5: 40
+      minBuyersM5: 20       # unique buyers in 5 min: many wallets, not one whale
+      minBuyShare: 0.58
+      minM5Pct: 2           # must be moving now...
+      maxM5Pct: 40          # ...but not already vertical
+      minH1Pct: 10
+      maxH1Pct: 400
+      minScore: 60
+      sizeSol: 0.02
+      maxOpenPositions: 3
+      stopLossPercent: 15
+      trailActivatePct: 15
+      trailPct: 10
+      maxHoldMinutes: 30
+  perps:                    # long/short trend following on SOL, PAPER ONLY. Test: npm run perps-backtest
+    enabled: false
+    symbol: SOLUSDT
+    interval: 15m
+    fastEma: 20             # long when fast > slow and price > trend EMA; short when the opposite
+    slowEma: 50
+    trendEma: 200
+    atrPeriod: 14
+    stopAtr: 2              # stop-loss 2 ATR from entry
+    leverage: 2             # max 5. Higher = faster liquidation
+    collateralPct: 50       # share of the paper balance per trade
+    startingUsd: 100
+    openFeePct: 0.06        # fee estimates (Jupiter Perps-like); verify
+    closeFeePct: 0.06
+    borrowPctPerHour: 0.01
+    slippagePct: 0.05
+    stateFile: data/perps.json
+
+# Slack slash commands (/stop1, /stop1 all, /start1, /status1). Needs SLACK_APP_TOKEN in .env.
+# Only these Slack member IDs may use them (Slack profile > ... > Copy member ID). Empty = nobody.
+slack:
+  allowedUserIds: []
+
+# Wallet discovery + switching. The bot scouts pump.fun for active wallets, screens their own
+# recent trades, and rotates wallets in and out (rules in src/roster.ts and the README).
+discovery:
+  enabled: false
+  allowInLive: false        # scouted wallets in live mode too; screen them in dry-run first
+  sources: [gmgn_smartmoney, gmgn_kol, pumpfun] # tried in order; GMGN feeds need GMGN_API_KEY
+  maxActiveWallets: 4       # wallets copied at once (config + scouted)
+  checkEveryMinutes: 5      # how often the switching rules run
+  scanCooldownMinutes: 20   # at most one scout scan per this many minutes
+  idleMinutes: 45           # bench a wallet with no trades for this long...
+  replaceQuietMinutes: 15   # full roster + a wallet quiet this long: swap it for one trading right now
+  minActiveMinutes: 60      # ...but only after it has been on the roster this long
+  benchHours: 6             # benched wallets rest this long (config wallets then come back)
+  lossBanDays: 7            # wallets whose copies lost money are out this long
+  manageConfigWallets: true # also bench your config wallets by these rules
+  # Region lists: wallets with `region: eu` (in `wallets:`) are copied only while that region is awake (UTC hours).
+  regions:
+    eu:   { startHourUtc: 6,  endHourUtc: 22 }
+    na:   { startHourUtc: 13, endHourUtc: 5 }
+    asia: { startHourUtc: 0,  endHourUtc: 14 }
+  maxEvaluationsPerScan: 8  # candidates checked per scan (each costs ~120 RPC requests)
+  scanTransactions: 150     # recent pump.fun txs scanned for candidates
+  historyTransactions: 120  # txs of a candidate's history to judge it on
+  rpcPauseMs: 150           # pause between scout RPC requests (Helius free tier)
+  screen:                   # a scouted wallet must pass ALL of these on its own history
+    minClosedTrades: 8      # finished buy->sell round trips
+    minDistinctTokens: 5
+    minSwapsPerHour: 1      # active enough to copy
+    maxSwapsPerHour: 60     # more = bot
+    maxTxPerHour: 600       # more = relayer / market maker
+    maxMinutesSinceLastSwap: 60
+    minMedianHoldSec: 120   # (limits.minTargetMedianHoldSec if higher)
+    minProfitFactor: 1.3    # gross wins / gross losses
+    minWinRate: 0.35
+    maxMedianBuySol: 5      # whales move the price we'd copy at
+    applyCopyCosts: true    # take our fees/slippage/rent off the wallet's PnL before judging it
+    staleOpenMinutes: 120   # a buy still unsold after this long counts as a loss (rugged bag); 0 = ignore open positions
+  stress:                   # `npm run wallet-holds`: re-price each round trip as if we entered this % worse than the target (report only)
+    entryPenaltiesPercent: [5, 10]
+    minProfitFactor: 1.0    # a wallet "survives" a penalty when its profit factor stays at or above this (and net > 0)
+    # Live costs measured from the VM's "cost ... buy:/sell:" log lines (2026-11-20); these override dryRun for this report only.
+    platformFeePercent: 0   # Jupiter route has no platform fee
+    slippagePercent: 0.5    # per leg, on top of the curve/DEX fee; not measurable from the log, matches the VM's 3.6% estimate
+    feePerTradeSol: 0.0002  # median fixed cost came out at ~0.0004 SOL per round trip
+    rentRefundedOnClose: true

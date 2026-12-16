@@ -1,0 +1,41 @@
+{
+  "name": "trading-goof",
+  "version": "0.1.0",
+  "description": "Solana copy-trade bot (GMGN execution, Helius wallet watching)",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "report": "tsx src/tools/report.ts",
+    "mode": "tsx src/tools/mode.ts",
+    "parse": "tsx src/tools/parse.ts",
+    "jup-dryrun": "tsx src/tools/jup-dryrun.ts",
+    "keygen": "tsx src/tools/keygen.ts",
+    "sweep-accounts": "tsx src/tools/sweep-accounts.ts",
+    "active-wallets": "tsx src/tools/active-wallets.ts",
+    "wallet-hours": "tsx src/tools/wallet-hours.ts",
+    "wallet-holds": "tsx src/tools/wallet-holds.ts",
+    "curve": "tsx src/tools/curve.ts",
+    "perps-backtest": "tsx src/tools/perps-backtest.ts",
+    "dipbt": "tsx src/tools/dipBacktest.ts",
+    "replay": "tsx src/tools/replay.ts",
+    "scoreboard": "tsx src/tools/scoreboard.ts",
+    "whatif": "tsx src/tools/whatifReport.ts",
+    "momreplay": "tsx src/tools/momentumReplay.ts",
+    "candreport": "tsx src/tools/candidateReport.ts",
+    "typecheck": "tsc --noEmit -p tsconfig.test.json",
+    "test": "tsx --test test/*.test.ts"
+  },
+  "dependencies": {
+    "@solana/web3.js": "^1.99.0",
+    "dotenv": "^16.6.1",
+    "gmgn-cli": "1.7.2",
+    "yaml": "^2.9.1",
+    "zod": "^3.25.76"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  }
+}

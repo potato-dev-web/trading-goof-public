@@ -1,0 +1,41 @@
+# systemd unit for the PAPER DIP-BUY bot (dry-run only, no wallet key) on the VM trading-goof. Modelled on trading-goof-momentum.
+[Unit]
+Description=trading-goof PAPER DIP-BUY (dry-run) wallet-free strategy
+Wants=network-online.target
+After=network-online.target
+# Give up only if it crashes 10 times in 10 minutes.
+StartLimitIntervalSec=600
+StartLimitBurst=10
+
+[Service]
+Type=simple
+User=goofdip
+Group=goofdip
+WorkingDirectory=/opt/trading-goof-dipbuy
+# Refuse to start unless the config says dry-run (a live config must never run here).
+ExecStartPre=/usr/bin/grep -qE '^mode:[[:space:]]*dry-run' /opt/trading-goof-dipbuy/config.dipbuy.yaml
+ExecStart=/usr/bin/node --import tsx src/index.ts config.dipbuy.yaml
+Environment=NODE_ENV=production
+StandardOutput=append:/opt/trading-goof-dipbuy/bot.log
+StandardError=append:/opt/trading-goof-dipbuy/bot.log
+
+Restart=always
+RestartSec=10
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/opt/trading-goof-dipbuy
+ReadOnlyPaths=/opt/trading-goof-dipbuy/src /opt/trading-goof-dipbuy/node_modules
+UMask=0077
+MemoryMax=1G
+
+[Install]
+WantedBy=multi-user.target

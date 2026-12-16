@@ -1,0 +1,42 @@
+# systemd unit for trading-goof. Install:
+#   sudo cp /opt/trading-goof/deploy/trading-goof.service /etc/systemd/system/
+#   sudo systemctl daemon-reload && sudo systemctl enable --now trading-goof
+[Unit]
+Description=trading-goof Solana copy-trade bot
+Wants=network-online.target
+After=network-online.target
+# Give up only if it crashes 10 times in 10 minutes (these belong in [Unit], not [Service]).
+StartLimitIntervalSec=600
+StartLimitBurst=10
+
+[Service]
+Type=simple
+User=goof
+Group=goof
+WorkingDirectory=/opt/trading-goof
+ExecStart=/usr/bin/node --import tsx src/index.ts
+Environment=NODE_ENV=production
+
+# Restart on crash (the bot exits with code 1 on an unrecoverable error), but not in a tight loop.
+Restart=always
+RestartSec=10
+
+# Sandboxing: the bot can write its database folder and the app root (only for the STOP / STOP_ALL
+# kill-switch files that /stop1 and /start1 create and remove). Code and dependencies stay read-only.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/opt/trading-goof /opt/trading-goof/data
+ReadOnlyPaths=/opt/trading-goof/src /opt/trading-goof/node_modules /opt/trading-goof/deploy
+UMask=0077
+MemoryMax=1G
+
+[Install]
+WantedBy=multi-user.target

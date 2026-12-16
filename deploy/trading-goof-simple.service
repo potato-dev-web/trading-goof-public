@@ -1,0 +1,39 @@
+# systemd unit for SimpleBot (PAPER, no wallet): dip-buy on SOL/BTC/ETH with simulated 3x perps.
+# Runs on the VM trading-goof in /opt/trading-goof-simple; replaced trading-goof-dipbuy on 2026-11-30.
+[Unit]
+Description=SimpleBot PAPER dip-buy on majors (simulated perps)
+Wants=network-online.target
+After=network-online.target
+StartLimitIntervalSec=600
+StartLimitBurst=10
+
+[Service]
+Type=simple
+User=goofdip
+Group=goofdip
+WorkingDirectory=/opt/trading-goof-simple
+ExecStart=/usr/bin/node --env-file=.env --import tsx src/simpleBot.ts simplebot.json
+Environment=NODE_ENV=production
+StandardOutput=append:/opt/trading-goof-simple/bot.log
+StandardError=append:/opt/trading-goof-simple/bot.log
+
+Restart=always
+RestartSec=10
+
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+LockPersonality=true
+ReadWritePaths=/opt/trading-goof-simple
+ReadOnlyPaths=/opt/trading-goof-simple/src /opt/trading-goof-simple/node_modules
+UMask=0077
+MemoryMax=512M
+
+[Install]
+WantedBy=multi-user.target

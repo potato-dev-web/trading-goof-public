@@ -1,0 +1,179 @@
+{
+ "fetched": "2026-12-10T18:49:34.546Z",
+ "pump": {
+  "pda": "8Wf5TiAheLUqBrKXeYg2JtAFFMWtKdG2BSFgqUcPVwTt",
+  "flat": {
+   "lp": 0,
+   "protocol": 95,
+   "creator": 30
+  },
+  "tiers": [
+   {
+    "mcapSolFrom": 0,
+    "lp": 0,
+    "protocol": 95,
+    "creator": 30
+   }
+  ]
+ },
+ "amm": {
+  "pda": "5PHirr8joyTMp9JMm6nW7hNDVyEYdkzDqazxPD7RaTjx",
+  "flat": {
+   "lp": 25,
+   "protocol": 5,
+   "creator": 0
+  },
+  "tiers": [
+   {
+    "mcapSolFrom": 0,
+    "lp": 2,
+    "protocol": 93,
+    "creator": 30
+   },
+   {
+    "mcapSolFrom": 420,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 95
+   },
+   {
+    "mcapSolFrom": 1470,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 90
+   },
+   {
+    "mcapSolFrom": 2460,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 85
+   },
+   {
+    "mcapSolFrom": 3440,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 80
+   },
+   {
+    "mcapSolFrom": 4420,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 75
+   },
+   {
+    "mcapSolFrom": 9820,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 70
+   },
+   {
+    "mcapSolFrom": 14740,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 65
+   },
+   {
+    "mcapSolFrom": 19650,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 60
+   },
+   {
+    "mcapSolFrom": 24560,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 55
+   },
+   {
+    "mcapSolFrom": 29470,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 50
+   },
+   {
+    "mcapSolFrom": 34380,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 45
+   },
+   {
+    "mcapSolFrom": 39300,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 40
+   },
+   {
+    "mcapSolFrom": 44210,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 35
+   },
+   {
+    "mcapSolFrom": 49120,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 30
+   },
+   {
+    "mcapSolFrom": 54030,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 28
+   },
+   {
+    "mcapSolFrom": 58940,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 25
+   },
+   {
+    "mcapSolFrom": 63860,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 23
+   },
+   {
+    "mcapSolFrom": 68770,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 20
+   },
+   {
+    "mcapSolFrom": 73681,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 18
+   },
+   {
+    "mcapSolFrom": 78590,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 15
+   },
+   {
+    "mcapSolFrom": 83500,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 13
+   },
+   {
+    "mcapSolFrom": 88400,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 10
+   },
+   {
+    "mcapSolFrom": 93330,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 8
+   },
+   {
+    "mcapSolFrom": 98240,
+    "lp": 20,
+    "protocol": 5,
+    "creator": 5
+   }
+  ]
+ }
+}
